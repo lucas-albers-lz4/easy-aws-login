@@ -65,7 +65,7 @@ This installs:
 - **ruff**: Fast Python linter and formatter
 - **isort**: Import statement sorter
 - **bandit**: Security linter
-- **pre-commit**: Git hooks framework
+- **pre-commit**: Git hooks framework (Python 3.11 or later)
 
 ### Running Development Tools
 
@@ -82,8 +82,9 @@ isort .
 # Run bandit security checks
 bandit -r easy_aws_login/
 
-# Install pre-commit hooks
-pre-commit install
+# Install pre-commit hooks with Python 3.11 or later
+uv sync --python 3.11 --extra dev
+uv run --extra dev pre-commit install
 ```
 
 ## Building the Package
