@@ -32,6 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
-          uv export --locked --all-extras --format cyclonedx1.5 \
-            | python3 scripts/dependency_snapshot.py "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$(uv --version)" \
+          sbom="$RUNNER_TEMP/uv-sbom.json"
+          uv --quiet export --frozen --all-extras --format cyclonedx1.5 --output-file "$sbom"
+          python3 scripts/dependency_snapshot.py "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$(uv --version)" < "$sbom" \
             | gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input -
