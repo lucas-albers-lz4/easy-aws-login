@@ -1,0 +1,37 @@
+name: Dependency graph
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - uv.lock
+      - pyproject.toml
+      - scripts/dependency_snapshot.py
+      - .github/workflows/dependency-graph.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-graph-master
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.11"
+          enable-cache: false
+      - name: Submit the locked dependency graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          uv export --locked --all-extras --format cyclonedx1.5 \
+            | python3 scripts/dependency_snapshot.py "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$(uv --version)" \
+            | gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input -
